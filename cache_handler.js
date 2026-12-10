@@ -43,6 +43,8 @@ window.applicationCache.addEventListener('updateready', function(){
 // Check if a new cache is available on page load.
 window.addEventListener('load', function(e)
 {
+	if(!window.applicationCache)	// AppCache is removed from modern browsers
+		return;
 	window.applicationCache.addEventListener('cached', function(e)
 	{
 		if(!isUserLogged)
