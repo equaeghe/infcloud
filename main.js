@@ -167,6 +167,8 @@ function transformToServer(inSettings)
 	{
 		serverSettings[prop]=inSettings[prop].value;
 	}
+	// a copy of globalSettings can still have no version (e.g. fresh account); a blob without it is treated as outdated on load
+	serverSettings.version=globalSettingsVersion;
 
 	return serverSettings;
 }
