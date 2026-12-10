@@ -17,6 +17,7 @@
 # Add "Content-Type: text/cache-manifest" header for .manifest files
 <IfModule mod_mime.c>
     AddType text/cache-manifest .manifest
+    AddType font/woff2 .woff2
 </IfModule>
 
 # Add "Cache-Control: max-age=0, must-revalidate, no-cache, no-transform, private" header for all files
