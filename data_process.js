@@ -1462,7 +1462,8 @@ function dataToVcalendar(operation, accountUID, inputUID, inputEtag, delUID,isFo
 	vCalendarText+=process_elem;
 
 	// UID (required by RFC)
-	if($('#futureStart').val()=='' && (operation!='MOVE_IN'&& operation!='MOVE_OTHER') && (vCalendar.tplM['contentline_UID']!=null && (process_elem=vCalendar.tplM['contentline_UID'][0])!=undefined))
+	// empty etag = new or duplicated event: keeping the old UID would be rejected by the server (UID must be unique)
+	if(inputEtag!='' && $('#futureStart').val()=='' && (operation!='MOVE_IN'&& operation!='MOVE_OTHER') && (vCalendar.tplM['contentline_UID']!=null && (process_elem=vCalendar.tplM['contentline_UID'][0])!=undefined))
 	{
 		// replace the object and related objects' group names (+ append the related objects after the processed)
 		parsed=('\r\n'+process_elem).match(RegExp('\r\n((?:'+vCalendar.re['group']+'\\.)?)', 'm'));
