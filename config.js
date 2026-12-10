@@ -334,7 +334,7 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 var globalNetworkCheckSettings={
 	href: location.protocol+'//'+location.hostname+
 		(location.port ? ':'+location.port: '')+
-		location.pathname.replace(RegExp('/+[^/]+/*(index\.html)?$'),'')+
+		location.pathname.replace(RegExp('/*[^/]*/*(index\.html)?$'),'')+
 		'/caldav.php/',
 	timeOut: 90000,
 	lockTimeOut: 10000,
@@ -523,9 +523,11 @@ var globalResourceAlphabetSorting=true;
 // Update notification will be shown only to users with login names defined
 // in this array.
 // If undefined (or empty), update notifications will be shown to all users.
+// If null, the version check request to inf-it.com is not made at all
+// (upstream is unmaintained; this fork has no use for it).
 // Example:
 //   globalNewVersionNotifyUsers=['admin', 'peter'];
-var globalNewVersionNotifyUsers=[];
+var globalNewVersionNotifyUsers=null;
 
 
 // globalDatepickerFormat

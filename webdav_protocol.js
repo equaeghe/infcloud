@@ -2567,6 +2567,26 @@ Permissions (from the davical wiki):
 
 function CalDAVnetLoadCollection(inputCollection, forceLoad, allSyncMode, recursiveIterator, collections)
 {
+	// Start the next collection of the chain once. In parallel mode this happens right after this collection's
+	// request is sent, otherwise (or on errors) when its response is processed. A retry of this collection after
+	// a failed filtered request gets chainStarted=true as 6th argument, because its successor is already running.
+	var chainStarted=(arguments.length>5 && arguments[5]===true);
+	function loadNext(skipSetLoadingLimit)
+	{
+		if(chainStarted || collections.length==0)
+			return;
+		chainStarted=true;
+		var next=recursiveIterator+1;
+		if(next>=collections.length && inputCollection.uid!='undefined' && inputCollection.listType=='vevent')
+		{
+			if(!skipSetLoadingLimit)
+				setLoadingLimit(forceLoad, allSyncMode);
+			if(allSyncMode || (globalSettings.eventstartpastlimit.value==null && globalSettings.eventstartfuturelimit.value==null))
+				CalDAVnetLoadCollection(globalResourceCalDAVList.TodoCollections[0], forceLoad, allSyncMode, 0, globalResourceCalDAVList.TodoCollections);
+		}
+		else
+			CalDAVnetLoadCollection(collections[next], forceLoad, allSyncMode, next, collections);
+	}
 	if(recursiveIterator>=collections.length)
 	{
 		setLoadingLimit(forceLoad, allSyncMode);
@@ -2852,7 +2872,7 @@ function CalDAVnetLoadCollection(inputCollection, forceLoad, allSyncMode, recurs
 				}
 				else
 					allowContent=true;
-				var result=$(element).find('*').filterNsNode('status').text();	// note for 404 there is no propstat!
+				var result=$(element.getElementsByTagName('*')).filterNsNode('status').text();	// note for 404 there is no propstat!
 				var match=false;
 				if(hrefVal[hrefVal.length-1]!='/')	/* Google CalDAV problem with resource URL if content type checking is disabled */
 				{
@@ -2943,17 +2963,7 @@ function CalDAVnetLoadCollection(inputCollection, forceLoad, allSyncMode, recurs
 			inputCollection.someChanged = false;
 			if(collections.length>0)
 			{
-
-				recursiveIterator++;
-				if(recursiveIterator>=collections.length && inputCollection.uid!='undefined' && inputCollection.listType=='vevent')
-				{
-					setLoadingLimit(forceLoad, allSyncMode);
-					recursiveIterator=0;
-					if(allSyncMode)
-						CalDAVnetLoadCollection(globalResourceCalDAVList.TodoCollections[0], forceLoad, allSyncMode, 0, globalResourceCalDAVList.TodoCollections);
-				}
-				else
-					CalDAVnetLoadCollection(collections[recursiveIterator], forceLoad, allSyncMode, recursiveIterator, collections);
+				loadNext();
 				/*if(globalLimitLoading=='')
 				{
 						if(inputCollection.listType == 'vevent')
@@ -2976,18 +2986,7 @@ function CalDAVnetLoadCollection(inputCollection, forceLoad, allSyncMode, recurs
 		vcalendarList=null;
 		if(typeof globalParallelAjaxCallCalDAVEnabled!='undefined' && globalParallelAjaxCallCalDAVEnabled!=null && globalParallelAjaxCallCalDAVEnabled)
 		{
-			if(collections.length>0)
-			{
-				recursiveIterator++;
-				if(recursiveIterator>=collections.length && inputCollection.uid!='undefined' && inputCollection.listType=='vevent')
-				{
-					recursiveIterator=0;
-					if((globalSettings.eventstartpastlimit.value==null && globalSettings.eventstartfuturelimit.value==null) || allSyncMode)
-						CalDAVnetLoadCollection(globalResourceCalDAVList.TodoCollections[0], forceLoad, allSyncMode, 0, globalResourceCalDAVList.TodoCollections);
-				}
-				else
-					CalDAVnetLoadCollection(collections[recursiveIterator], forceLoad, allSyncMode, recursiveIterator, collections);
-			}
+			loadNext(true);
 		}
 	}
 
@@ -3026,19 +3025,7 @@ function CalDAVnetLoadCollection(inputCollection, forceLoad, allSyncMode, recurs
 				/* XXX - System display:none changes */
 				if(isAvaible('Settings') && $('#SystemSettings').css('visibility')=='visible' && $('.resourceSettings_item_selected').attr('data-type')=='setting_group_password')
 				{
-					if(collections.length>0)
-					{
-						recursiveIterator++;
-						if(recursiveIterator>=collections.length && inputCollection.uid!='undefined' && inputCollection.listType=='vevent')
-						{
-							setLoadingLimit(forceLoad, allSyncMode);
-							recursiveIterator=0;
-							if(allSyncMode || (globalSettings.eventstartpastlimit.value==null && globalSettings.eventstartfuturelimit.value==null))
-								CalDAVnetLoadCollection(globalResourceCalDAVList.TodoCollections[0], forceLoad, allSyncMode, 0, globalResourceCalDAVList.TodoCollections);
-						}
-						else
-							CalDAVnetLoadCollection(collections[recursiveIterator], forceLoad, allSyncMode, recursiveIterator, collections);
-					}
+					loadNext();
 					return false;
 				}
 			},
@@ -3059,7 +3046,7 @@ function CalDAVnetLoadCollection(inputCollection, forceLoad, allSyncMode, recurs
 					else
 						globalSettings.todopastlimit.value = null;
 					globalCalendarNumberCount--;
-					CalDAVnetLoadCollection(collections[recursiveIterator], forceLoad, allSyncMode, recursiveIterator, collections);
+					CalDAVnetLoadCollection(collections[recursiveIterator], forceLoad, allSyncMode, recursiveIterator, collections, chainStarted);
 				}
 				if((objAJAXRequest.status==400 /* bad request */ || objAJAXRequest.status==403 /* forbidden (for stupid servers) */ || objAJAXRequest.status==501 /* unimplemented */) && inputCollection.forceSyncPROPFIND!=true /* prevent recursion */)
 				{
@@ -3072,24 +3059,12 @@ function CalDAVnetLoadCollection(inputCollection, forceLoad, allSyncMode, recurs
 					else
 						globalSettings.todopastlimit.value = null;
 					globalCalendarNumberCount--;
-					CalDAVnetLoadCollection(collections[recursiveIterator], forceLoad, allSyncMode, recursiveIterator, collections);
+					CalDAVnetLoadCollection(collections[recursiveIterator], forceLoad, allSyncMode, recursiveIterator, collections, chainStarted);
 					return true;
 				}
 				else
 				{
-					if(collections.length>0)
-					{
-						recursiveIterator++;
-						if(recursiveIterator>=collections.length && inputCollection.uid!='undefined' && inputCollection.listType=='vevent')
-						{
-							recursiveIterator=0;
-							setLoadingLimit(forceLoad, allSyncMode);
-							if(allSyncMode || (globalSettings.eventstartpastlimit.value==null && globalSettings.eventstartfuturelimit.value==null ))
-								CalDAVnetLoadCollection(globalResourceCalDAVList.TodoCollections[0], forceLoad, allSyncMode, 0, globalResourceCalDAVList.TodoCollections);
-						}
-						else
-							CalDAVnetLoadCollection(collections[recursiveIterator], forceLoad, allSyncMode, recursiveIterator, collections);
-					}
+					loadNext();
 
 					if(inputCollection.listType=='vevent')
 					{
@@ -3124,6 +3099,8 @@ function CalDAVnetLoadCollection(inputCollection, forceLoad, allSyncMode, recurs
 			},
 			success: ajaxComplete
 		});
+		if(typeof globalParallelAjaxCallCalDAVEnabled!='undefined' && globalParallelAjaxCallCalDAVEnabled!=null && globalParallelAjaxCallCalDAVEnabled)
+			loadNext();
 	}
 }
 
@@ -3678,6 +3655,7 @@ function unlockCollection(inputContactObj)
 
 	$.ajax({
 		type: 'UNLOCK',
+		dataType: 'text',
 		url: put_href,
 		cache: false,
 		crossDomain: (typeof resourceSettings.crossDomain=='undefined' ? true : resourceSettings.crossDomain),
@@ -4392,6 +4370,7 @@ function deleteVcardFromCollection(inputContactObj, inputFilterUID, recursiveMod
 
 	$.ajax({
 		type: 'DELETE',
+		dataType: 'text',
 		url: put_href,
 		cache: false,
 		crossDomain: (typeof resourceSettings.crossDomain=='undefined' ? true : resourceSettings.crossDomain),
@@ -4640,7 +4619,7 @@ function CardDAVnetLoadCollection(inputCollection, forceLoad, forceLoadNextConta
 				else
 					allowContent=true;
 
-				var result=$(element).find('*').filterNsNode('status').text();	// note for 404 there is no propstat!
+				var result=$(element.getElementsByTagName('*')).filterNsNode('status').text();	// note for 404 there is no propstat!
 				var match=false;
 				if(hrefVal[hrefVal.length-1]!='/')	/* Google CardDAV problem with resource URL if content type checking is disabled */
 				{
