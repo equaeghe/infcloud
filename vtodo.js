@@ -621,7 +621,8 @@ function todoToVcalendar(operation, accountUID, inputUID, inputEtag, delUID, del
 	vCalendarText+=process_elem;
 
 	// UID (required by RFC)
-	if(!appleTodoMode && $("#futureStartTODO").val()=='' && (operation!='MOVE_IN'&& operation!='MOVE_OTHER') && vCalendar.tplM['VTcontentline_UID'][repeatHash]!=null && (process_elem=vCalendar.tplM['VTcontentline_UID'][repeatHash][0])!=undefined)
+	// empty etag = new or duplicated todo: keeping the old UID would be rejected by the server (UID must be unique)
+	if(inputEtag!='' && !appleTodoMode && $("#futureStartTODO").val()=='' && (operation!='MOVE_IN'&& operation!='MOVE_OTHER') && vCalendar.tplM['VTcontentline_UID'][repeatHash]!=null && (process_elem=vCalendar.tplM['VTcontentline_UID'][repeatHash][0])!=undefined)
 	{
 		// replace the object and related objects' group names (+ append the related objects after the processed)
 		parsed=('\r\n'+process_elem).match(RegExp('\r\n((?:'+vCalendar.re['group']+'\\.)?)', 'm'));

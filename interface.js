@@ -4745,6 +4745,7 @@ function duplicateEvent(todoSel)
 		$('#uidTODO').val('');
 		$('#vcalendarHashTODO').val('');
 		$('#vcalendarUIDTODO').val('');
+		$('#recurrenceIDTODO').val('');	// the copy is a standalone item, not an exception of the series
 		$('#etagTODO').val('');
 		$('#todoInEdit').val('true');
 		$('#deleteTODO').hide();
@@ -4761,6 +4762,7 @@ function duplicateEvent(todoSel)
 		$('#etag').val('');
 		$('#vcalendarHash').val('');
 		$('#vcalendarUID').val('');
+		$('#recurrenceID').val('');	// the copy is a standalone item, not an exception of the series
 		$('#editButton').hide();
 		$('#duplicateButton').hide();
 		$('#editOptionsButton').hide();
