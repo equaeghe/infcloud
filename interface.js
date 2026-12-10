@@ -328,12 +328,31 @@ function getResourceByCollection(calendarUID)
 	return resourceSettings;
 }
 
+var globalCalendarLoadCountTimer=null;
+
+// Initial load: show how many calendars are already loaded (a calendar being loaded keeps the r_operate class)
+function updateCalendarLoadCount()
+{
+	var remaining=$('#ResourceCalDAVList .r_operate, #ResourceCalDAVTODOList .r_operate').length;
+	if(!globalCalDAVInitLoad || remaining==0)
+	{
+		clearInterval(globalCalendarLoadCountTimer);
+		globalCalendarLoadCountTimer=null;
+		if(!globalCalDAVInitLoad)
+			return;
+	}
+	$('#MainLoaderInner').html(localization[globalInterfaceLanguage].loadingCalendars.replace('%act%', Math.max(0, globalCalendarNumber-remaining)).replace('%total%', globalCalendarNumber));
+}
+
 function updateMainLoaderText(type)
 {
 	if(globalCalDAVInitLoad)
 	{
 		globalCalendarNumberCount++;
-		$('#MainLoaderInner').html(localization[globalInterfaceLanguage].loadingCalendars.replace('%act%', globalCalendarNumberCount).replace('%total%', globalCalendarNumber));
+		updateCalendarLoadCount();
+		// collections load in parallel and finish in any order: refresh while they are loading
+		if(globalCalendarLoadCountTimer==null)
+			globalCalendarLoadCountTimer=setInterval(updateCalendarLoadCount, 100);
 	}
 	else if((globalLimitTodoLoading!='' || globalLimitLoading!='') && ((type=='vtodo' && globalSettings.todopastlimit.value!=null) || (type=='vevent' && (globalSettings.eventstartpastlimit.value!=null || globalSettings.eventstartfuturelimit.value!=null))))
 	{
@@ -360,6 +379,8 @@ function updateMainLoaderText(type)
 
 function updateMainLoaderTextFinal()
 {
+	clearInterval(globalCalendarLoadCountTimer);
+	globalCalendarLoadCountTimer=null;
 	$('#MainLoaderInner').html(localization[globalInterfaceLanguage].renderingE);
 }
 
