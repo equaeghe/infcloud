@@ -382,6 +382,9 @@ function updateMainLoader(needRefresh,type,collUID)
 			for(calendarUID in globalEventList.displayTodosArray)
 				counter++;
 
+			// adding one source per calendar would re-render all events each time
+			$('#calendar').data('fullCalendar').renderSuspended=true;
+			$('#todoList').data('fullCalendar').renderSuspended=true;
 			var beforeScroll = $('#main').width()-$('#calendar').width();
 			var beforeScrollTodo = $('#mainTODO').width()-$('#todoList').width();
 			for(calendarUID in globalEventList.displayEventsArray)
@@ -422,6 +425,10 @@ function updateMainLoader(needRefresh,type,collUID)
 					counter--;
 					if(counter == 0)
 					{
+						$('#calendar').data('fullCalendar').renderSuspended=false;
+						$('#todoList').data('fullCalendar').renderSuspended=false;
+						$('#calendar').fullCalendar('rerenderEvents');
+						$('#todoList').fullCalendar('rerenderEvents');
 						var afterScroll = $('#main').width()-$('#calendar').width();
 						rerenderCalendar(beforeScroll!=afterScroll);
 						globalCalDAVQs.cache();
@@ -451,6 +458,10 @@ function updateMainLoader(needRefresh,type,collUID)
 					counter--;
 					if(counter == 0)
 					{
+						$('#calendar').data('fullCalendar').renderSuspended=false;
+						$('#todoList').data('fullCalendar').renderSuspended=false;
+						$('#calendar').fullCalendar('rerenderEvents');
+						$('#todoList').fullCalendar('rerenderEvents');
 						var afterScroll = $('#main').width()-$('#calendar').width();
 						rerenderCalendar(beforeScroll!=afterScroll);
 						globalCalDAVQs.cache();
