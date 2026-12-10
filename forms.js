@@ -255,7 +255,7 @@ function showTodoForm(todo, mod, repeatOne, confirmRepeat)
 			}
 		});
 
-		$('#repeatConfirmBoxContentTODO').html('<b>'+todo.title+"</b> "+localization[globalInterfaceLanguage].repeatBoxContentTODO);
+		$('#repeatConfirmBoxContentTODO').html('<b></b> '+localization[globalInterfaceLanguage].repeatBoxContentTODO).children('b').first().text(todo.title);
 		$('#repeatConfirmBoxQuestionTODO').html(localization[globalInterfaceLanguage].repeatBoxQuestionTODO);
 		$('#todo_details_template').css('visibility', 'hidden');
 		globalObjectLoading=false;
@@ -1615,7 +1615,7 @@ function showEventForm(date, allDay, calEvent, jsEvent, mod, repeatOne, confirmR
 			if($('#editFuture').next('br').length==0)
 				$('#editFuture').after('<br/>')
 		}
-		$('#repeatConfirmBoxContent').html('<b>'+calEvent.title+"</b> "+localization[globalInterfaceLanguage].repeatBoxContent);
+		$('#repeatConfirmBoxContent').html('<b></b> '+localization[globalInterfaceLanguage].repeatBoxContent).children('b').first().text(calEvent.title);
 		$('#repeatConfirmBoxQuestion').html(localization[globalInterfaceLanguage].repeatBoxQuestion);
 
 		$('#editAll, #editOnlyOne, #editFuture').click(function(){

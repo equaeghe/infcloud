@@ -3678,6 +3678,7 @@ function unlockCollection(inputContactObj)
 
 	$.ajax({
 		type: 'UNLOCK',
+		dataType: 'text',
 		url: put_href,
 		cache: false,
 		crossDomain: (typeof resourceSettings.crossDomain=='undefined' ? true : resourceSettings.crossDomain),
@@ -4392,6 +4393,7 @@ function deleteVcardFromCollection(inputContactObj, inputFilterUID, recursiveMod
 
 	$.ajax({
 		type: 'DELETE',
+		dataType: 'text',
 		url: put_href,
 		cache: false,
 		crossDomain: (typeof resourceSettings.crossDomain=='undefined' ? true : resourceSettings.crossDomain),

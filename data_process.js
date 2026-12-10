@@ -3508,7 +3508,7 @@ function getDateFromDay(objComponent, t, disableRecursion,uid)
 								$('#editAll').css('visibility','hidden');
 								$('#editFuture').css('visibility','hidden');
 								$('#editOnlyOne').css('visibility','hidden');
-								$('#repeatConfirmBoxContent').html('<b>'+name+"</b> "+localization[globalInterfaceLanguage].repeatChangeTxt);
+								$('#repeatConfirmBoxContent').html('<b></b> '+localization[globalInterfaceLanguage].repeatChangeTxt).children('b').first().text(name);
 								$('#repeatConfirmBoxQuestion').html(localization[globalInterfaceLanguage].repeatChangeTxtClose);
 							}
 							else

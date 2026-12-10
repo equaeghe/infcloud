@@ -3370,7 +3370,7 @@ function vcalendarTodoData(inputCollection, inputEvent, isNew)
 								$('#editAllTODO').css('visibility','hidden');
 								$('#editFutureTODO').css('visibility','hidden');
 								$('#editOnlyOneTODO').css('visibility','hidden');
-								$('#repeatConfirmBoxContentTODO').html('<b>'+name+"</b> "+localization[globalInterfaceLanguage].repeatChangeTxt);
+								$('#repeatConfirmBoxContentTODO').html('<b></b> '+localization[globalInterfaceLanguage].repeatChangeTxt).children('b').first().text(name);
 								$('#repeatConfirmBoxQuestionTODO').html(localization[globalInterfaceLanguage].repeatTodoChangeTxtClose);
 							}
 							else

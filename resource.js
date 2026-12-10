@@ -466,7 +466,7 @@ function ResourceCalDAVList()
 		if(headerMiss)
 		{
 			var newElement=$('#ResourceCalDAV'+todoString+'ListTemplate').find('.resourceCalDAV'+todoString+'_header').clone().wrap('<div>');
-			newElement.append(headerObject.displayvalue);
+			newElement.append(document.createTextNode(headerObject.displayvalue));
 
 			if(todoString=='')
 				newElement.find('input[type=checkbox]').attr('onclick','resourceChBoxClick(this, \'#\'+$(this).parent().parent().attr(\'id\'), \''+resHeader+'\', false);if(isCalDAVLoaded && $(this).parent().parent().attr(\'id\')== \'ResourceCalDAV'+todoString+'List\'){$(this).prop(\'checked\')?enableResource($(this).parent()):disableResource($(this).parent());}');
@@ -488,7 +488,10 @@ function ResourceCalDAVList()
 		if(globalCalDAVInitLoad)
 			newElement.addClass('r_operate');
 
-		newElement.html("<div class='resourceCalDAVColor' style='background:"+inputResource.ecolor+"'></div><input type='text' class='colorPicker'/><input type='checkbox' name="+inputResource.uid+" />"+$('<div/>').text(inputResource.displayvalue).html());
+		newElement.html("<div class='resourceCalDAVColor'></div><input type='text' class='colorPicker'/><input type='checkbox' />"+$('<div/>').text(inputResource.displayvalue).html());
+		// server values are set as properties, not put into the HTML string
+		newElement.find('.resourceCalDAVColor').css('background', inputResource.ecolor);
+		newElement.find('input[type=checkbox]').attr('name', inputResource.uid);
 		newElement.attr('title', $('<div/>').text(inputResource.displayvalue).html());
 		if(todoString=='')
 			newElement.find('input[type=checkbox]').attr({'data-id':inputResource.uid, 'onclick':'var evt = arguments[0];evt.stopPropagation();collectionChBoxClick(this, \'#\'+$(this).parent().parent().attr(\'id\'), \''+resHeader+'\', \''+resItem+'\', null, false);if(isCalDAVLoaded && $(this).parent().parent().attr(\'id\')== \'ResourceCalDAV'+todoString+'List\'){$(this).prop(\'checked\')?enableCalendar(\''+inputResource.uid+'\'):disableCalendar(\''+inputResource.uid+'\');}'});
@@ -1113,7 +1116,7 @@ function ResourceCardDAVList()
 			this.collections.splice(insertIndex, 0, headerObject);
 			// insert header to the interface
 			var newElement=globalTranslCardDAVListHeader.clone();
-			newElement.append(headerObject.displayvalue);
+			newElement.append(document.createTextNode(headerObject.displayvalue));
 			newElement.find('input[type=checkbox]').click(function(){globalAddressbookList.applyABFilter(resourceChBoxClick(this, '#ResourceCardDAVList', '.resourceCardDAV_header', true), false);});
 			$('#ResourceCardDAVList').children().eq(insertIndex).after(newElement);
 		}
@@ -1152,7 +1155,7 @@ function ResourceCardDAVList()
 		if(typeof globalAddrColorPropertyXmlns== 'undefined' || globalAddrColorPropertyXmlns== null || globalAddrColorPropertyXmlns==='' || globalAddrColorPropertyXmlns!==false)
 			bindColorPickerClick(newElement.find('.resourceCardDAVColor'));
 		newElement.find('.resourceCardDAV').find('input[type=checkbox]').attr({'data-id': inputCollection.uid, 'onclick':'if(globalAddressbookList.contactToReload!=null){if(globalAddressbookList.contactToReload.uid.indexOf("'+inputCollection.uid+'")==0){hideNotVisibleMessage()}}var evt=arguments[0];evt.stopPropagation(); if($(this).parents(\':eq(2)\').find(\'[class^="r_"]\').length>0) return false; else { globalAddressbookList.applyABFilter(collectionChBoxClick(this, \'#ResourceCardDAVList\', \'.resourceCardDAV_header\', \'.resourceCardDAV\', \'.contact_group\', true), false); }'});
-		newElement.find('.resourceCardDAV').append(inputCollection.displayvalue);
+		newElement.find('.resourceCardDAV').append(document.createTextNode(inputCollection.displayvalue));
 		newElement.find('.resourceCardDAV').attr('title',inputCollection.displayvalue);
 		$('#ResourceCardDAVList').children().eq(insertIndex+headerMiss).after(newElement);
 		if(inputCollection.makeLoaded)

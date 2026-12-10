@@ -1215,7 +1215,7 @@ function showAlertEvents(inputUID, realDelay, alarmObject)
 				timeString=' - '+timeS;
 		}
 
-		$('#alertBoxContent').append("<div class='alert_item'><img src='images/calendarB.svg' alt='Calendar'/><label>"+alarmObject.title+dateString+timeString+"</label></div>");
+		$('#alertBoxContent').append($("<div class='alert_item'><img src='images/calendarB.svg' alt='Calendar'/><label></label></div>").find('label').text(alarmObject.title+dateString+timeString).end());
 	}
 }
 
@@ -1258,7 +1258,7 @@ function showAlertTODO(inputUID, realDelay, alarmObject)
 		var timeS = $.fullCalendar.formatDate(date,globalSettings.ampmformat.value?'h:mm TT{ - h:mm TT}':'H:mm{ - H:mm}');
 		if(timeS!='')
 			timeString=' - '+timeS;
-		$('#alertBoxContent').append("<div class='alert_item'><img src='images/todoB.svg' alt='Todo'/><label>"+alarmObject.title+dateString+timeString+"</label></div>");
+		$('#alertBoxContent').append($("<div class='alert_item'><img src='images/todoB.svg' alt='Todo'/><label></label></div>").find('label').text(alarmObject.title+dateString+timeString).end());
 	}
 }
 
