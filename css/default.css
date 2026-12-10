@@ -3435,6 +3435,26 @@ img[data-type="invalidVerySmall"]
 	line-height: 16px !important;
 }
 
+/* month/year dropdowns in the calendar title: plain text that opens a list (no arrow, no white box),
+   same font as the range text next to them. The !important values override the Firefox-specific select rules above. */
+.fc-title-nav
+{
+	font-size: 1.3em;
+	font-weight: 300;
+}
+
+.fc-title-nav select
+{
+	background: transparent none !important;
+	font-size: 1em;
+	font-weight: inherit;
+	max-height: none;
+	padding-left: 0px;
+	padding-right: 0px !important;
+	vertical-align: baseline;
+	cursor: pointer;
+}
+
 .fc-header-title h2
 {
 	font-size: 1.3em;

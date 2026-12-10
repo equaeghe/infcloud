@@ -1430,6 +1430,7 @@ function loadSettings(strobj, fromServer, syncMode)
 		if(globalSettings.enablekbnavigation.value!==false)
 			initKbTodoNavigation();
 		initFullCalendar();
+		initCalendarNav();
 		initTodoList();
 
 		$('#SystemCalDavZAP .fc-header-title').css('width', $('#main_h_placeholder').width()-$('#SystemCalDavZAP .fc-header-left').outerWidth()-$('#SystemCalDavZAP .fc-header-right').outerWidth());

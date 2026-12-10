@@ -2464,6 +2464,84 @@ function setGlobalDateFunction()
 	var offset=date.getTimezoneOffset()*(-1)*60*1000;
 }
 
+// Calendar title: month and year are dropdowns (year: +/- 10 around the shown one) for quick jumps.
+// The multiWeek view snaps to blocks of weeks, so the date the user jumped to is remembered while it is
+// still inside the view; otherwise the middle of the view decides which month/year is shown.
+var globalCalNavTarget=null;
+
+function getCalendarNavDate(view)
+{
+	if(globalCalNavTarget!=null && globalCalNavTarget>=view.visStart && globalCalNavTarget<view.visEnd)
+		return globalCalNavTarget;
+	globalCalNavTarget=null;
+	return new Date((view.visStart.getTime()+view.visEnd.getTime())/2);
+}
+
+function jumpCalendarTo(year, month, day)
+{
+	globalCalNavTarget=new Date(year, month, Math.min(day, new Date(year, month+1, 0).getDate()));
+	$('#calendar').fullCalendar('gotoDate', new Date(globalCalNavTarget.getTime()));
+}
+
+function initCalendarNav()
+{
+	var title=$('#SystemCalDavZAP .fc-header-title');
+	var nav=$('<span class="fc-title-nav"><select class="fc-nav-month"></select> <select class="fc-nav-year"></select> <span class="fc-nav-range"></span></span>');
+	var months=localization[globalInterfaceLanguage].monthNamesShort;
+	for(var m=0;m<12;m++)
+		nav.find('.fc-nav-month').append($('<option/>').val(m).text(months[m]));
+	title.find('h2').hide();	// replaced by the dropdowns and the range text
+	title.append(nav);
+	nav.find('select').change(function(){
+		var d=getCalendarNavDate($('#calendar').fullCalendar('getView'));
+		var year=parseInt(nav.find('.fc-nav-year').val(), 10);
+		var month=parseInt(nav.find('.fc-nav-month').val(), 10);
+		jumpCalendarTo(year, month, $(this).hasClass('fc-nav-month') ? 1 : d.getDate());
+	});
+	// year buttons show the year they jump to; replace the built-in handlers to jump from the shown date
+	[['prevYear', -1], ['nextYear', 1]].forEach(function(b){
+		$('#SystemCalDavZAP .fc-button-'+b[0]).off('click').click(function(){
+			var d=getCalendarNavDate($('#calendar').fullCalendar('getView'));
+			jumpCalendarTo(d.getFullYear()+b[1], d.getMonth(), d.getDate());
+		});
+	});
+	updateCalendarNav($('#calendar').fullCalendar('getView'));
+}
+
+// Range shown after the dropdowns: month and year are already in them, so only add what differs
+function getCalendarNavRange(view)
+{
+	if(view.name=='month')
+		return '';
+	var first=view.visStart, last=new Date(view.visEnd.getTime()-1);
+	var months=localization[globalInterfaceLanguage].monthNamesShort;
+	if(view.name=='agendaDay')
+		return first.getDate()+', '+localization[globalInterfaceLanguage].dayNamesShort[first.getDay()];
+	var fmt=function(d, withMonth, withYear){
+		return (withMonth ? months[d.getMonth()]+' ' : '')+d.getDate()+(withYear ? ' '+d.getFullYear() : '');
+	};
+	var crossMonth=first.getMonth()!=last.getMonth() || first.getFullYear()!=last.getFullYear();
+	var crossYear=first.getFullYear()!=last.getFullYear();
+	return fmt(first, crossMonth, crossYear)+'\u00a0–\u00a0'+fmt(last, crossMonth, crossYear);
+}
+
+// Sync the dropdowns and the year buttons with the shown date
+function updateCalendarNav(view)
+{
+	var d=getCalendarNavDate(view);
+	var nav=$('#SystemCalDavZAP .fc-title-nav');
+	var year=d.getFullYear();
+	var years=nav.find('.fc-nav-year').empty();
+	for(var y=year-10;y<=year+10;y++)
+		years.append($('<option/>').val(y).text(y));
+	years.val(year);
+	nav.find('.fc-nav-month').val(d.getMonth());
+	nav.attr('title', view.title);
+	nav.find('.fc-nav-range').text(getCalendarNavRange(view));
+	$('#SystemCalDavZAP .fc-button-prevYear .fc-button-content').text(year-1);
+	$('#SystemCalDavZAP .fc-button-nextYear .fc-button-content').text(year+1);
+}
+
 function initFullCalendar()
 {
 	$('#calendar').fullCalendar({
@@ -2538,6 +2616,7 @@ function initFullCalendar()
 				$('#main').css('overflow','hidden');
 		},
 		viewDisplay: function(view){
+			updateCalendarNav(view);
 			// Allow scrollbar if previosly hidden
 			if(globalAllowFcRerender)
 				$('#main').css('overflow','');
@@ -2557,7 +2636,7 @@ function initFullCalendar()
 		firstDay: globalSettings.datepickerfirstdayofweek.value,
 		weekendDays: globalSettings.weekenddays.value,
 		header: {
-			left: 'prev,next today',
+			left: 'prev,next today prevYear,nextYear',
 			center: 'title',
 			right: 'month,multiWeek,agendaWeek,agendaDay'
 		},
