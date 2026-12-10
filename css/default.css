@@ -3439,8 +3439,11 @@ img[data-type="invalidVerySmall"]
    same font as the range text next to them. The !important values override the Firefox-specific select rules above. */
 .fc-title-nav
 {
-	font-size: 1.3em;
+	font-size: 1.2em;
 	font-weight: 300;
+	line-height: 19px;
+	display: inline-block;
+	margin-top: 2px;
 }
 
 .fc-title-nav select
@@ -3448,6 +3451,8 @@ img[data-type="invalidVerySmall"]
 	background: transparent none !important;
 	font-size: 1em;
 	font-weight: inherit;
+	height: 19px;
+	line-height: inherit;
 	max-height: none;
 	padding-left: 0px;
 	padding-right: 0px !important;
