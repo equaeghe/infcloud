@@ -523,9 +523,11 @@ var globalResourceAlphabetSorting=true;
 // Update notification will be shown only to users with login names defined
 // in this array.
 // If undefined (or empty), update notifications will be shown to all users.
+// If null, the version check request to inf-it.com is not made at all
+// (upstream is unmaintained; this fork has no use for it).
 // Example:
 //   globalNewVersionNotifyUsers=['admin', 'peter'];
-var globalNewVersionNotifyUsers=[];
+var globalNewVersionNotifyUsers=null;
 
 
 // globalDatepickerFormat
