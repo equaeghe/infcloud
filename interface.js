@@ -1105,7 +1105,11 @@ function getPrevMonths(viewStart)
 
 	if(globalLimitLoading!='future' && globalLimitLoading!='past' && globalSettings.eventstartpastlimit.value!=null && viewStart < globalLoadedLimit)
 	{
-		globalLoadedLimit.setMonth(globalLoadedLimit.getMonth()-globalSettings.eventstartpastlimit.value-1);
+		// a jump (dropdowns, year buttons) can land far beyond one step: extend until the view is covered
+		do
+		{
+			globalLoadedLimit.setMonth(globalLoadedLimit.getMonth()-globalSettings.eventstartpastlimit.value-1);
+		} while(viewStart < globalLoadedLimit);
 		globalOnlyCalendarNumberCount = 0
 		$('#CalendarLoader').children('.loaderInfo').text(localization[globalInterfaceLanguage].calendarLoader).parent().css('display','block');
 		globalLimitLoading='past';
@@ -1121,7 +1125,10 @@ function getNextMonths(viewEnd)
 		var limitSet = (globalSettings.eventstartfuturelimit.value!=null);
 		var futureLimit = limitSet ? globalSettings.eventstartfuturelimit.value : 2;
 		var prevLimit = new Date(globalBeginFuture.getTime());
-		globalToLoadedLimit.setMonth(globalToLoadedLimit.getMonth()+futureLimit+1);
+		do
+		{
+			globalToLoadedLimit.setMonth(globalToLoadedLimit.getMonth()+futureLimit+1);
+		} while(viewEnd > globalToLoadedLimit);
 		var futureDate = new Date(globalToLoadedLimit.getTime());
 		futureDate.setDate(futureDate.getDate()+14);
 
@@ -2513,6 +2520,10 @@ function jumpCalendarTo(year, month, day)
 {
 	globalCalNavTarget=new Date(year, month, Math.min(day, new Date(year, month+1, 0).getDate()));
 	$('#calendar').fullCalendar('gotoDate', new Date(globalCalNavTarget.getTime()));
+	// gotoDate fires no prevClick/nextClick, so trigger the lazy loading the same way they do
+	var view=$('#calendar').fullCalendar('getView');
+	getPrevMonths(view.start);
+	getNextMonths(view.end);
 }
 
 function initCalendarNav()
