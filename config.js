@@ -334,7 +334,7 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 var globalNetworkCheckSettings={
 	href: location.protocol+'//'+location.hostname+
 		(location.port ? ':'+location.port: '')+
-		location.pathname.replace(RegExp('/+[^/]+/*(index\.html)?$'),'')+
+		location.pathname.replace(RegExp('/*[^/]*/*(index\.html)?$'),'')+
 		'/caldav.php/',
 	timeOut: 90000,
 	lockTimeOut: 10000,
