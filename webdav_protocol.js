@@ -2852,7 +2852,7 @@ function CalDAVnetLoadCollection(inputCollection, forceLoad, allSyncMode, recurs
 				}
 				else
 					allowContent=true;
-				var result=$(element).find('*').filterNsNode('status').text();	// note for 404 there is no propstat!
+				var result=$(element.getElementsByTagName('*')).filterNsNode('status').text();	// note for 404 there is no propstat!
 				var match=false;
 				if(hrefVal[hrefVal.length-1]!='/')	/* Google CalDAV problem with resource URL if content type checking is disabled */
 				{
@@ -4642,7 +4642,7 @@ function CardDAVnetLoadCollection(inputCollection, forceLoad, forceLoadNextConta
 				else
 					allowContent=true;
 
-				var result=$(element).find('*').filterNsNode('status').text();	// note for 404 there is no propstat!
+				var result=$(element.getElementsByTagName('*')).filterNsNode('status').text();	// note for 404 there is no propstat!
 				var match=false;
 				if(hrefVal[hrefVal.length-1]!='/')	/* Google CardDAV problem with resource URL if content type checking is disabled */
 				{
